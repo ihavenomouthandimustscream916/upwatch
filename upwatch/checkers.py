@@ -1,6 +1,7 @@
 """Перевірки доступності вузла: TCP, HTTP, ICMP (US-002, FR-002, FR-017)."""
 from __future__ import annotations
 
+import functools
 import platform
 import shutil
 import socket
@@ -91,8 +92,10 @@ class IcmpPermissionError(RuntimeError):
     """В ОС немає прав або утиліти для ICMP-запитів (FR-017)."""
 
 
+@functools.lru_cache(maxsize=1)
 def icmp_available() -> bool:
-    """Чи можна виконувати ICMP-перевірки на цьому сервері."""
+    """Чи можна виконувати ICMP-перевірки на цьому сервері.
+    Права ОС під час роботи не змінюються, тому результат кешується."""
     if shutil.which("ping") is None:
         return False
     try:
@@ -121,7 +124,7 @@ class IcmpChecker(Checker):
             )
         except subprocess.TimeoutExpired:
             return CheckOutcome(False, error=f"тайм-аут {self.timeout_sec} с")
-        except (OSError, PermissionError) as exc:
+        except OSError as exc:  # у т.ч. PermissionError
             raise IcmpPermissionError(
                 "ICMP недоступний: немає прав або утиліти ping. Використайте перевірку TCP."
             ) from exc
