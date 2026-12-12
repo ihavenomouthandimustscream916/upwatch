@@ -9,6 +9,7 @@
 ```
 upwatch/
 ├── docs/        # проєктна документація (.docx)
+│   └── diagrams/  # діаграми (BPMN)
 ├── .gitignore
 └── README.md
 ```
@@ -23,6 +24,14 @@ upwatch/
 | Склад команди | [docs/04_Team.docx](docs/04_Team.docx) |
 | Специфікація вимог (SRS) | [docs/SRS.docx](docs/SRS.docx) |
 | План проєкту | [docs/project_plan.docx](docs/project_plan.docx) |
+
+## Моделі процесів
+
+BPMN-діаграма ключового процесу «Обробка збою вузла»: перевірка за таймером → N невдач поспіль → інцидент і сповіщення в Telegram → підтвердження інженером → автозакриття після відновлення.
+
+![BPMN: Обробка збою вузла](docs/diagrams/bpmn_incident_process.svg)
+
+Файли: [bpmn_incident_process.bpmn](docs/diagrams/bpmn_incident_process.bpmn) (BPMN 2.0 XML, відкривається в Camunda Modeler або [demo.bpmn.io](https://demo.bpmn.io)) · [.svg](docs/diagrams/bpmn_incident_process.svg) · [.png](docs/diagrams/bpmn_incident_process.png). Опис – розділ 7 [SRS](docs/SRS.docx).
 
 ## Стек (попередній)
 
