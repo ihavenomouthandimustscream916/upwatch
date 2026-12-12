@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from .checkers import IcmpPermissionError, get_checker, icmp_available
+from .checkers import get_checker, icmp_available
 from .models import CheckResult, CheckType, Node
 
 MIN_INTERVAL_SEC = 30
@@ -53,8 +53,9 @@ class MonitoringService:
                 outcome = checker.check(node.address, node.port)
                 result = CheckResult(node=node, success=outcome.success,
                                      response_time_ms=outcome.response_time_ms, error=outcome.error)
-            except IcmpPermissionError as exc:
-                result = CheckResult(node=node, success=False, error=str(exc))
+            except Exception as exc:  # noqa: BLE001 – будь-яка помилка перевірки = невдала перевірка
+                # IcmpPermissionError, InvalidURL тощо: результат все одно зберігається (FR-003)
+                result = CheckResult(node=node, success=False, error=str(exc) or type(exc).__name__)
             session.add(result)
             session.commit()
             return result
