@@ -8,21 +8,36 @@ from .models import CheckResult, CheckType, Node
 
 MIN_INTERVAL_SEC = 30
 MAX_INTERVAL_SEC = 3600
+MIN_PORT, MAX_PORT = 1, 65535
 
 
 class ValidationError(ValueError):
     pass
 
 
-def validate_node(check_type: CheckType, address: str, port: Optional[int], interval_sec: int) -> None:
+def _validate_address(address: str) -> None:
     if not address or not address.strip():
         raise ValidationError("адреса не може бути порожньою")
-    if check_type == CheckType.TCP and port is None:
-        raise ValidationError("для TCP-перевірки потрібен порт")
-    if port is not None and not 1 <= port <= 65535:
-        raise ValidationError("порт має бути в діапазоні 1–65535")
+
+
+def _validate_port(check_type: CheckType, port: Optional[int]) -> None:
+    if port is None:
+        if check_type == CheckType.TCP:
+            raise ValidationError("для TCP-перевірки потрібен порт")
+        return
+    if not MIN_PORT <= port <= MAX_PORT:
+        raise ValidationError(f"порт має бути в діапазоні {MIN_PORT}–{MAX_PORT}")
+
+
+def _validate_interval(interval_sec: int) -> None:
     if not MIN_INTERVAL_SEC <= interval_sec <= MAX_INTERVAL_SEC:
         raise ValidationError(f"інтервал має бути від {MIN_INTERVAL_SEC} до {MAX_INTERVAL_SEC} с")
+
+
+def validate_node(check_type: CheckType, address: str, port: Optional[int], interval_sec: int) -> None:
+    _validate_address(address)
+    _validate_port(check_type, port)
+    _validate_interval(interval_sec)
 
 
 CheckerFactory = Callable[[CheckType, float], Checker]
