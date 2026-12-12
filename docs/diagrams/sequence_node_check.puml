@@ -1,0 +1,50 @@
+@startuml sequence_node_check
+' UpWatch – Sequence Diagram: перевірка вузла та обробка збою (ЛР №5)
+' Технічна деталізація BPMN-процесу «Обробка збою вузла» (ЛР №4)
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign center
+autonumber
+
+participant "APScheduler" as Sched
+participant "MonitoringService" as Mon
+participant "TcpChecker" as Chk
+participant "Контрольований\nвузол" as Host
+participant "IncidentService" as Inc
+participant "NotificationService" as Notif
+database "База даних\n(SQLite)" as DB
+participant "Telegram\nBot API" as TG
+
+Sched -> Mon : run_check(node)
+activate Mon
+Mon -> Chk : check(node)
+activate Chk
+Chk -> Host : TCP-з'єднання (тайм-аут 10 с)
+Host --> Chk : відповідь / тайм-аут
+Chk --> Mon : CheckResult
+deactivate Chk
+Mon -> DB : зберегти результат перевірки
+
+alt N-та невдала перевірка поспіль
+  Mon -> Inc : open_incident(node)
+  activate Inc
+  Inc -> DB : створити інцидент (OPEN)
+  Inc -> Notif : notify_down(incident)
+  activate Notif
+  Notif ->> TG : «Вузол недоступний»
+  deactivate Notif
+  deactivate Inc
+else успішна перевірка і є відкритий інцидент
+  Mon -> Inc : close_incident(node)
+  activate Inc
+  Inc -> DB : закрити інцидент (RESOLVED)
+  Inc -> Notif : notify_recovered(incident)
+  activate Notif
+  Notif ->> TG : «Вузол відновлено»
+  deactivate Notif
+  deactivate Inc
+else інакше
+  Mon -> DB : оновити лічильник невдач
+  note right of Mon : інцидент не змінюється,\nсповіщення не надсилаються (US-007)
+end
+deactivate Mon
+@enduml

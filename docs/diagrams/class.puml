@@ -1,0 +1,158 @@
+@startuml class
+' UpWatch – Class Diagram (ЛР №5)
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+hide empty members
+
+enum Role {
+  ADMIN
+  ENGINEER
+  OBSERVER
+}
+
+enum CheckType {
+  ICMP
+  TCP
+  HTTP
+}
+
+enum NodeStatus {
+  PENDING
+  UP
+  DOWN
+  PAUSED
+}
+
+enum IncidentStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+class User {
+  - id: int
+  - username: str
+  - password_hash: str
+  - role: Role
+  - telegram_chat_id: str
+  - email: str
+  - is_active: bool
+  + check_password(password: str): bool
+  + can(action: str): bool
+}
+
+class Node {
+  - id: int
+  - name: str
+  - address: str
+  - check_type: CheckType
+  - port: int
+  - interval_sec: int
+  - fail_threshold: int = 3
+  - fail_count: int = 0
+  - status: NodeStatus
+  + register_result(result: CheckResult): NodeStatus
+  + pause(): void
+  + resume(): void
+}
+
+class CheckResult {
+  - id: int
+  - checked_at: datetime
+  - success: bool
+  - response_time_ms: float
+  - error: str
+}
+
+class Incident {
+  - id: int
+  - started_at: datetime
+  - resolved_at: datetime
+  - status: IncidentStatus
+  + acknowledge(user: User): void
+  + resolve(): void
+  + duration(): timedelta
+}
+
+class Comment {
+  - id: int
+  - text: str
+  - created_at: datetime
+}
+
+abstract class Checker {
+  - timeout_sec: int = 10
+  + {abstract} check(node: Node): CheckResult
+}
+
+class IcmpChecker {
+  + check(node: Node): CheckResult
+}
+
+class TcpChecker {
+  + check(node: Node): CheckResult
+}
+
+class HttpChecker {
+  + check(node: Node): CheckResult
+}
+
+class MonitoringService {
+  + run_check(node_id: int): void
+  - checker_for(type: CheckType): Checker
+}
+
+class IncidentService {
+  + open_incident(node: Node): Incident
+  + close_incident(node: Node): Incident
+  + get_open(node: Node): Incident
+}
+
+interface Notifier {
+  + send(user: User, text: str): bool
+}
+
+class TelegramNotifier {
+  - bot_token: str
+  + send(user: User, text: str): bool
+}
+
+class EmailNotifier {
+  - smtp_host: str
+  + send(user: User, text: str): bool
+}
+
+class NotificationService {
+  + notify_down(incident: Incident): void
+  + notify_recovered(incident: Incident): void
+}
+
+' --- відношення між сутностями ---
+Node "1" *-- "0..*" CheckResult : має історію >
+Node "1" -- "0..*" Incident : стосується <
+Incident "1" *-- "0..*" Comment : містить >
+Comment "0..*" --> "1" User : автор
+Incident "0..*" --> "0..1" User : підтвердив
+
+' --- успадкування та реалізація ---
+Checker <|-- IcmpChecker
+Checker <|-- TcpChecker
+Checker <|-- HttpChecker
+Notifier <|.. TelegramNotifier
+Notifier <|.. EmailNotifier
+
+' --- сервіси ---
+MonitoringService ..> Checker : використовує
+MonitoringService ..> IncidentService : викликає
+IncidentService ..> NotificationService : викликає
+NotificationService "1" o-- "1..*" Notifier : канали
+
+User ..> Role
+Node ..> CheckType
+Node ..> NodeStatus
+Incident ..> IncidentStatus
+@enduml

@@ -9,7 +9,7 @@
 ```
 upwatch/
 ├── docs/        # проєктна документація (.docx)
-│   └── diagrams/  # діаграми (BPMN)
+│   └── diagrams/  # діаграми (BPMN, UML / PlantUML)
 ├── .gitignore
 └── README.md
 ```
@@ -32,6 +32,22 @@ BPMN-діаграма ключового процесу «Обробка збо�
 ![BPMN: Обробка збою вузла](docs/diagrams/bpmn_incident_process.svg)
 
 Файли: [bpmn_incident_process.bpmn](docs/diagrams/bpmn_incident_process.bpmn) (BPMN 2.0 XML, відкривається в Camunda Modeler або [demo.bpmn.io](https://demo.bpmn.io)) · [.svg](docs/diagrams/bpmn_incident_process.svg) · [.png](docs/diagrams/bpmn_incident_process.png). Опис – розділ 7 [SRS](docs/SRS.docx).
+
+## Architecture
+
+UML-діаграми в PlantUML: вихідний код (`.puml`) і зображення (`.png`) лежать у [docs/diagrams](docs/diagrams). Опис – розділ 8 [SRS](docs/SRS.docx).
+
+| Діаграма | Що показує | Файли |
+|---|---|---|
+| Use Case | актори та варіанти використання (US-001 – US-014) | [use_case.puml](docs/diagrams/use_case.puml) · [png](docs/diagrams/use_case.png) |
+| Class | сутності (Node, CheckResult, Incident, User…) і сервісний шар | [class.puml](docs/diagrams/class.puml) · [png](docs/diagrams/class.png) |
+| Sequence | перевірка вузла: відкриття / закриття інциденту, сповіщення | [sequence_node_check.puml](docs/diagrams/sequence_node_check.puml) · [png](docs/diagrams/sequence_node_check.png) |
+
+![Use Case Diagram](docs/diagrams/use_case.png)
+
+![Class Diagram](docs/diagrams/class.png)
+
+![Sequence Diagram](docs/diagrams/sequence_node_check.png)
 
 ## Стек (попередній)
 

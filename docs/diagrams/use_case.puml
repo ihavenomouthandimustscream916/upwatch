@@ -1,0 +1,64 @@
+@startuml use_case
+' UpWatch – Use Case Diagram (ЛР №5)
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+skinparam defaultFontName Arial
+
+actor "Адміністратор" as Admin
+actor "Черговий інженер" as Engineer
+actor "Спостерігач\n(керівник ІТ)" as Observer
+actor "Планувальник перевірок\n<<система>>" as Scheduler
+actor "Telegram Bot API\n<<зовнішня система>>" as Telegram
+
+rectangle "UpWatch" {
+  usecase "Керувати вузлами\n(US-001)" as UC_Nodes
+  usecase "Керувати обліковими записами\nта ролями (US-005)" as UC_Users
+  usecase "Підтвердити інцидент\nі додати коментар (US-008)" as UC_Ack
+  usecase "Переглянути панель стану\n(US-010)" as UC_Dashboard
+  usecase "Переглянути історію інцидентів\n(US-011)" as UC_History
+  usecase "Виконати перевірку вузла\n(US-002)" as UC_Check
+
+  usecase "Налаштувати перевірку:\nтип, інтервал, поріг N\n(US-002, US-003)" as UC_CheckCfg
+  usecase "Призупинити моніторинг\nвузла (US-013)" as UC_Pause
+  usecase "Увійти в систему\n(US-004)" as UC_Login
+  usecase "Переглянути uptime\nвузла (US-012)" as UC_Uptime
+  usecase "Відкрити інцидент\n(US-003, US-006)" as UC_Open
+  usecase "Закрити інцидент\nавтоматично (US-009)" as UC_Close
+
+  usecase "Надіслати сповіщення\nв Telegram\n(US-006, US-007, US-009)" as UC_Notify
+  usecase "Надіслати сповіщення\nна e-mail (US-014)" as UC_Email
+}
+
+' актори -> базові варіанти використання
+Admin --> UC_Nodes
+Admin --> UC_Users
+Engineer --> UC_Ack
+Engineer --> UC_Dashboard
+Observer --> UC_Dashboard
+Observer --> UC_History
+Scheduler --> UC_Check
+
+' include: обов'язкова частина
+UC_Nodes ..> UC_CheckCfg : <<include>>
+UC_Nodes ..> UC_Login : <<include>>
+UC_Users ..> UC_Login : <<include>>
+UC_Ack ..> UC_Login : <<include>>
+UC_Dashboard ..> UC_Login : <<include>>
+UC_History ..> UC_Login : <<include>>
+
+' extend: необов'язкове розширення (стрілка від розширення до базового варіанту)
+UC_Nodes <.. UC_Pause : <<extend>>
+UC_History <.. UC_Uptime : <<extend>>
+UC_Check <.. UC_Open : <<extend>>\n[N невдач поспіль]
+UC_Check <.. UC_Close : <<extend>>\n[успішна перевірка,\nє інцидент]
+
+UC_Open ..> UC_Notify : <<include>>
+UC_Close ..> UC_Notify : <<include>>
+UC_Notify <.. UC_Email : <<extend>>\n[налаштовано SMTP]
+UC_Notify --> Telegram
+@enduml
