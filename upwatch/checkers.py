@@ -17,6 +17,10 @@ from typing import Optional
 from .models import CheckType
 
 DEFAULT_TIMEOUT_SEC = 10  # FR-002: тайм-аут однієї перевірки – 10 с
+HTTP_SERVER_ERROR = 500  # коди від 500 – помилка сервера
+PING_EXTRA_SEC = 2  # запас часу на запуск процесу ping понад тайм-аут
+ICMP_PROBE_HOST = "127.0.0.1"
+ICMP_PROBE_TIMEOUT_SEC = 5
 
 
 @dataclass
@@ -70,7 +74,7 @@ def _build_url(address: str, port: Optional[int]) -> str:
 
 
 class HttpChecker(Checker):
-    """Успіх – сервер відповів кодом < 500. Код 5xx або тайм-аут – невдача."""
+    """Успіх – сервер відповів кодом < HTTP_SERVER_ERROR. Код 5xx або тайм-аут – невдача."""
 
     def check(self, address, port=None):
         url = _build_url(address, port)
@@ -83,7 +87,7 @@ class HttpChecker(Checker):
         except (urllib.error.URLError, socket.timeout, OSError) as exc:
             return CheckOutcome(False, error=str(getattr(exc, "reason", exc)))
         elapsed = _elapsed_ms(start)
-        if code >= 500:
+        if code >= HTTP_SERVER_ERROR:
             return CheckOutcome(False, elapsed, f"HTTP {code}")
         return CheckOutcome(True, elapsed)
 
@@ -99,7 +103,8 @@ def icmp_available() -> bool:
     if shutil.which("ping") is None:
         return False
     try:
-        result = subprocess.run(_ping_command("127.0.0.1", 1), capture_output=True, timeout=5)
+        result = subprocess.run(_ping_command(ICMP_PROBE_HOST, 1), capture_output=True,
+                                timeout=ICMP_PROBE_TIMEOUT_SEC)
     except (OSError, subprocess.TimeoutExpired):
         return False
     return result.returncode == 0
@@ -120,7 +125,7 @@ class IcmpChecker(Checker):
             result = subprocess.run(
                 _ping_command(address, self.timeout_sec),
                 capture_output=True,
-                timeout=self.timeout_sec + 2,
+                timeout=self.timeout_sec + PING_EXTRA_SEC,
             )
         except subprocess.TimeoutExpired:
             return CheckOutcome(False, error=f"тайм-аут {self.timeout_sec} с")

@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Callable, Optional
 
 from .checkers import DEFAULT_TIMEOUT_SEC, Checker, get_checker, icmp_available
-from .models import CheckResult, CheckType, Node
+from .models import DEFAULT_INTERVAL_SEC, CheckResult, CheckType, Node
 
 MIN_INTERVAL_SEC = 30
 MAX_INTERVAL_SEC = 3600
@@ -55,7 +55,7 @@ class MonitoringService:
         self.checker_factory = checker_factory
         self.icmp_probe = icmp_probe
 
-    def add_node(self, name, address, check_type, port=None, interval_sec=60):
+    def add_node(self, name, address, check_type, port=None, interval_sec=DEFAULT_INTERVAL_SEC):
         """Додає вузол. Для ICMP без прав ОС – помилка з пропозицією TCP (FR-017)."""
         validate_node(check_type, address, port, interval_sec)
         if check_type == CheckType.ICMP and not self.icmp_probe():

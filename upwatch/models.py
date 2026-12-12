@@ -9,6 +9,10 @@ from sqlalchemy import Boolean, DateTime, Enum, Float, ForeignKey, Integer, Stri
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
+DEFAULT_INTERVAL_SEC = 60   # інтервал перевірки вузла за замовчуванням
+DEFAULT_FAIL_THRESHOLD = 3  # N невдач поспіль (FR-004)
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -42,8 +46,8 @@ class Node(Base):
     address: Mapped[str] = mapped_column(String(255))
     check_type: Mapped[CheckType] = mapped_column(Enum(CheckType))
     port: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    interval_sec: Mapped[int] = mapped_column(Integer, default=60)
-    fail_threshold: Mapped[int] = mapped_column(Integer, default=3)
+    interval_sec: Mapped[int] = mapped_column(Integer, default=DEFAULT_INTERVAL_SEC)
+    fail_threshold: Mapped[int] = mapped_column(Integer, default=DEFAULT_FAIL_THRESHOLD)
     fail_count: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[NodeStatus] = mapped_column(Enum(NodeStatus), default=NodeStatus.PENDING)
 
