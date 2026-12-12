@@ -27,7 +27,9 @@ class NodeStatus(str, enum.Enum):
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    """Поточний час UTC без tzinfo. SQLite не зберігає часовий пояс, тому всі моменти
+    часу в базі – «наївні» UTC; так значення з бази й нові значення можна порівнювати."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class Node(Base):
@@ -60,7 +62,7 @@ class CheckResult(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     node_id: Mapped[int] = mapped_column(ForeignKey("nodes.id"))
-    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    checked_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)  # UTC
     success: Mapped[bool] = mapped_column(Boolean)
     response_time_ms: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     error: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
