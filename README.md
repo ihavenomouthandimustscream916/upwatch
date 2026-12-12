@@ -10,6 +10,8 @@
 upwatch/
 ├── docs/        # проєктна документація (.docx)
 │   └── diagrams/  # діаграми (BPMN, UML / PlantUML)
+├── upwatch/     # код: моделі, перевірки, сервіс моніторингу, CLI
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
@@ -48,6 +50,20 @@ UML-діаграми в PlantUML: вихідний код (`.puml`) і зобр�
 ![Class Diagram](docs/diagrams/class.png)
 
 ![Sequence Diagram](docs/diagrams/sequence_node_check.png)
+
+## Запуск
+
+Потрібен Python 3.10+.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Linux / macOS: source .venv/bin/activate
+pip install -r requirements.txt
+
+python -m upwatch check tcp github.com --port 443      # разова перевірка
+python -m upwatch add web http https://github.com --interval 60
+python -m upwatch run 1                                # перевірити вузол #1 і зберегти результат
+```
 
 ## Стек (попередній)
 
