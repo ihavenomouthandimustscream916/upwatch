@@ -63,7 +63,11 @@ def main(argv=None) -> int:
         print(f"Додано вузол #{node.id}: {node.name}")
         return 0
 
-    result = service.run_check(args.node_id)
+    try:
+        result = service.run_check(args.node_id)
+    except ValueError as exc:  # вузол не знайдено
+        print(f"Помилка: {exc}")
+        return 2
     _print_outcome(result.success, result.response_time_ms, result.error)
     return 0 if result.success else 1
 
