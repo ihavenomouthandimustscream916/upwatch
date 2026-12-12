@@ -76,3 +76,57 @@ class HttpChecker(Checker):
         if code >= 500:
             return CheckOutcome(False, elapsed, f"HTTP {code}")
         return CheckOutcome(True, elapsed)
+
+
+class IcmpPermissionError(RuntimeError):
+    """В ОС немає прав або утиліти для ICMP-запитів (FR-017)."""
+
+
+def icmp_available() -> bool:
+    """Чи можна виконувати ICMP-перевірки на цьому сервері."""
+    if shutil.which("ping") is None:
+        return False
+    try:
+        result = subprocess.run(_ping_command("127.0.0.1", 1), capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0
+
+
+def _ping_command(address: str, timeout_sec: float) -> list:
+    if platform.system() == "Windows":
+        return ["ping", "-n", "1", "-w", str(int(timeout_sec * 1000)), address]
+    return ["ping", "-c", "1", "-W", str(max(1, int(timeout_sec))), address]
+
+
+class IcmpChecker(Checker):
+    """Успіх – вузол відповів на один ping-запит."""
+
+    def check(self, address, port=None):
+        start = time.perf_counter()
+        try:
+            result = subprocess.run(
+                _ping_command(address, self.timeout_sec),
+                capture_output=True,
+                timeout=self.timeout_sec + 2,
+            )
+        except subprocess.TimeoutExpired:
+            return CheckOutcome(False, error=f"тайм-аут {self.timeout_sec} с")
+        except (OSError, PermissionError) as exc:
+            raise IcmpPermissionError(
+                "ICMP недоступний: немає прав або утиліти ping. Використайте перевірку TCP."
+            ) from exc
+        if result.returncode == 0:
+            return CheckOutcome(True, _elapsed_ms(start))
+        return CheckOutcome(False, error="немає відповіді на ping")
+
+
+def get_checker(check_type: CheckType, timeout_sec: float = DEFAULT_TIMEOUT_SEC) -> Checker:
+    """Повертає перевірку потрібного типу."""
+    if check_type == CheckType.TCP:
+        return TcpChecker(timeout_sec)
+    if check_type == CheckType.HTTP:
+        return HttpChecker(timeout_sec)
+    if check_type == CheckType.ICMP:
+        return IcmpChecker(timeout_sec)
+    raise ValueError(f"невідомий тип перевірки: {check_type}")
