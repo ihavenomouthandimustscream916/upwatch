@@ -116,9 +116,19 @@ class IcmpChecker(Checker):
             raise IcmpPermissionError(
                 "ICMP недоступний: немає прав або утиліти ping. Використайте перевірку TCP."
             ) from exc
-        if result.returncode == 0:
+        if _ping_succeeded(result):
             return CheckOutcome(True, _elapsed_ms(start))
         return CheckOutcome(False, error="немає відповіді на ping")
+
+
+def _ping_succeeded(result: subprocess.CompletedProcess) -> bool:
+    """Windows ping повертає код 0 і на «Destination host unreachable» від маршрутизатора,
+    тому справжньою відповіддю вузла вважаємо лише рядок з TTL=."""
+    if result.returncode != 0:
+        return False
+    if platform.system() == "Windows":
+        return b"TTL=" in result.stdout.upper()
+    return True
 
 
 def get_checker(check_type: CheckType, timeout_sec: float = DEFAULT_TIMEOUT_SEC) -> Checker:
