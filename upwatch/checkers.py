@@ -7,6 +7,7 @@ import socket
 import subprocess
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -55,15 +56,23 @@ class TcpChecker(Checker):
             return CheckOutcome(False, error=str(exc))
 
 
+def _build_url(address: str, port: Optional[int]) -> str:
+    """Додає схему http:// за потреби і замінює порт, не ламаючи шлях, IPv6 та наявний порт."""
+    url = address if "://" in address else f"http://{address}"
+    if port is None:
+        return url
+    parts = urllib.parse.urlsplit(url)
+    host = parts.hostname or ""
+    if ":" in host:  # IPv6
+        host = f"[{host}]"
+    return urllib.parse.urlunsplit(parts._replace(netloc=f"{host}:{port}"))
+
+
 class HttpChecker(Checker):
     """Успіх – сервер відповів кодом < 500. Код 5xx або тайм-аут – невдача."""
 
     def check(self, address, port=None):
-        url = address if address.startswith(("http://", "https://")) else f"http://{address}"
-        if port is not None:
-            scheme, rest = url.split("://", 1)
-            host, _, path = rest.partition("/")
-            url = f"{scheme}://{host}:{port}/{path}"
+        url = _build_url(address, port)
         start = time.perf_counter()
         try:
             with urllib.request.urlopen(url, timeout=self.timeout_sec) as resp:
