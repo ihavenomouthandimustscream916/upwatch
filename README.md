@@ -22,6 +22,7 @@ upwatch/
 | Специфікація v0.1 | [docs/03_Specification_v0.1.docx](docs/03_Specification_v0.1.docx) |
 | Склад команди | [docs/04_Team.docx](docs/04_Team.docx) |
 | Специфікація вимог (SRS) | [docs/SRS.docx](docs/SRS.docx) |
+| План проєкту | [docs/project_plan.docx](docs/project_plan.docx) |
 
 ## Стек (попередній)
 
