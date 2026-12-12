@@ -143,12 +143,17 @@ def _ping_succeeded(result: subprocess.CompletedProcess) -> bool:
     return True
 
 
+# Реєстр перевірок: новий тип додається одним рядком, get_checker не змінюється (OCP)
+CHECKERS = {
+    CheckType.TCP: TcpChecker,
+    CheckType.HTTP: HttpChecker,
+    CheckType.ICMP: IcmpChecker,
+}
+
+
 def get_checker(check_type: CheckType, timeout_sec: float = DEFAULT_TIMEOUT_SEC) -> Checker:
     """Повертає перевірку потрібного типу."""
-    if check_type == CheckType.TCP:
-        return TcpChecker(timeout_sec)
-    if check_type == CheckType.HTTP:
-        return HttpChecker(timeout_sec)
-    if check_type == CheckType.ICMP:
-        return IcmpChecker(timeout_sec)
-    raise ValueError(f"невідомий тип перевірки: {check_type}")
+    try:
+        return CHECKERS[check_type](timeout_sec)
+    except KeyError:
+        raise ValueError(f"невідомий тип перевірки: {check_type}") from None
