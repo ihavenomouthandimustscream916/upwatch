@@ -1,5 +1,8 @@
 # UpWatch
 
+[![CI](https://github.com/ihavenomouthandimustscream916/upwatch/actions/workflows/ci.yml/badge.svg)](https://github.com/ihavenomouthandimustscream916/upwatch/actions/workflows/ci.yml)
+
+
 Система моніторингу доступності мережевих сервісів для малих організацій. UpWatch періодично перевіряє сервери, сайти та мережеві пристрої (ICMP / TCP / HTTP), автоматично відкриває інцидент у разі збою та надсилає сповіщення черговому інженеру.
 
 Навчальний проєкт з дисципліни «Інженерія програмного забезпечення».
