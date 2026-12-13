@@ -31,6 +31,7 @@ upwatch/
 | Специфікація вимог (SRS) | [docs/SRS.docx](docs/SRS.docx) |
 | План проєкту | [docs/project_plan.docx](docs/project_plan.docx) |
 | Тест-план | [docs/test_plan.docx](docs/test_plan.docx) |
+| **Project Portfolio** (навігатор по всіх ЛР) | [docs/PROJECT_PORTFOLIO.md](docs/PROJECT_PORTFOLIO.md) |
 
 ## Моделі процесів
 
