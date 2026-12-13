@@ -11,6 +11,7 @@ upwatch/
 ├── docs/        # проєктна документація (.docx)
 │   └── diagrams/  # діаграми (BPMN, UML / PlantUML)
 ├── upwatch/     # код: моделі, перевірки, сервіс моніторингу, CLI
+├── tests/       # unit-тести (pytest)
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -26,6 +27,7 @@ upwatch/
 | Склад команди | [docs/04_Team.docx](docs/04_Team.docx) |
 | Специфікація вимог (SRS) | [docs/SRS.docx](docs/SRS.docx) |
 | План проєкту | [docs/project_plan.docx](docs/project_plan.docx) |
+| Тест-план | [docs/test_plan.docx](docs/test_plan.docx) |
 
 ## Моделі процесів
 
@@ -64,6 +66,15 @@ python -m upwatch check tcp github.com --port 443      # разова перев
 python -m upwatch add web http https://github.com --interval 60
 python -m upwatch run 1                                # перевірити вузол #1 і зберегти результат
 ```
+
+## Тести
+
+```bash
+pip install -r requirements-dev.txt
+pytest                     # unit-тести + звіт покриття (pytest-cov)
+```
+
+Тести в [tests/](tests) не звертаються до зовнішньої мережі: перевірки підміняються фейками, TCP / HTTP перевіряються на локальних серверах. Тест-кейси описані в [docs/test_plan.docx](docs/test_plan.docx).
 
 ## Стек (попередній)
 
