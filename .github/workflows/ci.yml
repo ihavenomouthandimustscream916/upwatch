@@ -1,0 +1,41 @@
+name: CI – Автоматичне тестування
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [ "3.10", "3.12" ]
+
+    steps:
+      # Крок 1: клонуємо репозиторій
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Крок 2: встановлюємо Python
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # Крок 3: встановлюємо залежності
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      # Крок 4: запускаємо тести з покриттям (поріг 60 % з тест-плану)
+      - name: Run tests
+        run: pytest --cov-fail-under=60
+
+      # Крок 5: контроль складності – жодної функції з рейтингом C і гірше (ЛР № 7)
+      - name: Check cyclomatic complexity
+        run: |
+          radon cc upwatch -s -a
+          test -z "$(radon cc upwatch -nc)"
